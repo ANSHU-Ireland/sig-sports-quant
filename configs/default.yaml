@@ -1,0 +1,48 @@
+league: NBA
+seasons:
+  train: [2023]
+  holdout: [2024]
+
+paths:
+  data_dir: data
+  raw_dir: data/raw
+  processed_dir: data/processed
+  runs_dir: runs
+
+ingest:
+  pbp:
+    source: nba_api
+    season: 2023
+
+odds:
+  provider: synthetic  # file|synthetic|theoddsapi|sportsdataio|betfair
+  file_path: null
+  synthetic:
+    overround: 0.03
+    noise_sigma: 0.01
+
+model:
+  type: logistic
+  features:
+    - score_diff
+    - sec_left
+    - score_diff_x_sec_left
+    - possession_home
+    - possession_away
+    - is_ot
+    - pregame_prob
+
+backtest:
+  throttle_seconds: 10
+  stake:
+    bankroll_start: 10000.0
+    kelly_mult: 0.25
+    max_fraction: 0.02
+    max_per_game_fraction: 0.10
+  filters:
+    min_sec_left: 120
+    max_sec_left: 2800
+    min_odds: 1.05
+    max_odds: 15.0
+  risk:
+    stop_trade_final_seconds: 30
